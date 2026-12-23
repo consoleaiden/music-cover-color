@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"></head><body><pre id="out">RUNNING</pre>
+<script src="theme-color.js"></script>
+<script>
+const FILES=['s1_62C875.png','s2_95A7F0.png','s3_95A7F0.png','s4_95A7F0.png','s5_E5BF45.png','s6_E5BF45.png'];
+const TARGET=['#62C875','#95A7F0','#95A7F0','#95A7F0','#E5BF45','#E5BF45'];
+const L=[];
+function hex2lab(h){return ThemeColor.rgbToLab(parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16));}
+
+// 单级缩放
+function oneStep(img,S){
+  const cv=document.createElement('canvas'); cv.width=S; cv.height=S;
+  const c=cv.getContext('2d',{willReadFrequently:true});
+  c.imageSmoothingEnabled=true; c.imageSmoothingQuality='high';
+  const sw=img.naturalWidth,sh=img.naturalHeight,side=Math.min(sw,sh);
+  c.drawImage(img,(sw-side)/2,(sh-side)/2,side,side,0,0,S,S);
+  return c.getImageData(0,0,S,S);
+}
+// 两级缩放：先到 256，再到 S
+function twoStep(img,S){
+  const cv=document.createElement('canvas'); cv.width=S; cv.height=S;
+  const c=cv.getContext('2d',{willReadFrequently:true});
+  c.imageSmoothingEnabled=true; c.imageSmoothingQuality='high';
+  const sw=img.naturalWidth,sh=img.naturalHeight,side=Math.min(sw,sh);
+  const mid=document.createElement('canvas'); mid.width=256; mid.height=256;
+  const mc=mid.getContext('2d'); mc.imageSmoothingEnabled=true; mc.imageSmoothingQuality='high';
+  mc.drawImage(img,(sw-side)/2,(sh-side)/2,side,side,0,0,256,256);
+  c.drawImage(mid,0,0,S,S);
+  return c.getImageData(0,0,S,S);
+}
+
+(async()=>{
+  for(let i=0;i<FILES.length;i++){
+    const img=await new Promise((res,rej)=>{const m=new Image();m.onload=()=>res(m);m.onerror=rej;m.src='samples/'+FILES[i];});
+    let line=FILES[i]+': ';
+    for(const S of [96,128,192]){
+      for(const [tag,fn] of [['1s',oneStep],['2s',twoStep]]){
+        const d=fn(img,S);
+        const r=ThemeColor.extractFromPixels(d.data,S,S);
+        const de=ThemeColor.deltaE00(hex2lab(TARGET[i]),r.lab);
+        line+=` ${tag}${S}=${r.hex}/${de.toFixed(2)}`;
+      }
+    }
+    L.push(line);
+  }
+  document.getElementById('out').textContent=L.join('\n');
+})();
+</script></body></html>

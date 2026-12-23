@@ -1,0 +1,62 @@
+[
+  {
+    "file": "s1_62C875.png",
+    "source": "62C875.webp",
+    "target": "#62C875",
+    "blob_sha256": "d8f31e6ecefdeebf06ffff4524344d1ea252f7748ed5139041ef1d953ab4622e",
+    "size": [
+      300,
+      300
+    ]
+  },
+  {
+    "file": "s2_95A7F0.png",
+    "source": "95A7F0.jpeg",
+    "target": "#95A7F0",
+    "blob_sha256": "14711d7bb696f9183a0c931b6725f669c314bc4f5b0688d71e51f0d877aba5bf",
+    "size": [
+      600,
+      600
+    ]
+  },
+  {
+    "file": "s3_95A7F0.png",
+    "source": "95A7F0.jpg",
+    "target": "#95A7F0",
+    "blob_sha256": "4b385d62367794f1846c6d9161fc3bf5d8d6546f704706fabd58afcefea90a17",
+    "size": [
+      300,
+      300
+    ]
+  },
+  {
+    "file": "s4_95A7F0.png",
+    "source": "95A7F0.webp",
+    "target": "#95A7F0",
+    "blob_sha256": "0c5ac7956c54f517f24878ba5f71e26686d0f5de3c1aa8cd6ce9c50c96d64b38",
+    "size": [
+      300,
+      300
+    ]
+  },
+  {
+    "file": "s5_E5BF45.png",
+    "source": "E5BF45.jpeg",
+    "target": "#E5BF45",
+    "blob_sha256": "bf74794f2ac95127f1fd38a37f61704f034580368fb8d0599b0bc502aa58bf0c",
+    "size": [
+      300,
+      300
+    ]
+  },
+  {
+    "file": "s6_E5BF45.png",
+    "source": "E5BF45.webp",
+    "target": "#E5BF45",
+    "blob_sha256": "acbafbe902a202b7fd9b6fc511287eb3c9efae5655baaf6c2391ad3ea3bdeaf2",
+    "size": [
+      300,
+      300
+    ]
+  }
+]

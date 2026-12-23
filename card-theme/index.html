@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>主题色反推 · 算法验证台</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --panel:#ffffff; --ink:#14161a; --ink2:#5a616e; --ink3:#8b93a1;
+    --line:#e3e6ec; --line2:#eef0f4;
+    --accent:#2563eb; --ok:#0f9d58; --warn:#d97706; --bad:#dc2626;
+    --mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:14px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 64px}
+  h1{font-size:20px;margin:0 0 6px;letter-spacing:-.01em}
+  .sub{color:var(--ink2);font-size:13px;margin-bottom:22px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+  .card h2{font-size:14px;margin:0 0 12px;color:var(--ink);font-weight:600;
+    display:flex;align-items:center;gap:8px}
+  .card h2 .idx{width:20px;height:20px;border-radius:6px;background:var(--line2);
+    color:var(--ink2);font:600 11px/20px var(--mono);text-align:center;flex:none}
+  .hint{color:var(--ink3);font-size:12px;font-weight:400}
+
+  /* 上传区 */
+  #drop{border:1.5px dashed var(--line);border-radius:12px;padding:26px;text-align:center;
+    color:var(--ink2);cursor:pointer;transition:.18s;background:#fbfcfe}
+  #drop:hover,#drop.on{border-color:var(--accent);background:#f2f6ff;color:var(--accent)}
+  #drop b{color:inherit}
+  #file{display:none}
+
+  /* 结果 */
+  #result{display:none}
+  .hero{display:flex;gap:18px;flex-wrap:wrap;align-items:stretch}
+  .preview{position:relative;width:180px;height:180px;flex:none;border-radius:12px;overflow:hidden;
+    background:#eef0f4;box-shadow:0 1px 3px rgba(20,22,26,.08)}
+  .preview img{width:100%;height:100%;object-fit:cover;display:block}
+  .swatch{flex:1;min-width:260px;border-radius:12px;padding:18px 20px;display:flex;
+    flex-direction:column;justify-content:space-between;color:#fff;position:relative;overflow:hidden}
+  .swatch:after{content:'';position:absolute;inset:0;
+    background:linear-gradient(120deg,rgba(255,255,255,.14),transparent 60%);pointer-events:none}
+  .swhex{font:600 30px/1.1 var(--mono);letter-spacing:-.01em}
+  .swmeta{font-size:12px;opacity:.9;margin-top:4px}
+  .swtags{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+  .tag{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);
+    border-radius:6px;padding:3px 8px;font:500 11px/1.4 var(--mono);backdrop-filter:blur(4px)}
+  .copybtn{margin-top:14px;align-self:flex-start;background:rgba(255,255,255,.92);color:#14161a;
+    border:0;border-radius:8px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;
+    transition:.15s}
+  .copybtn:hover{background:#fff;transform:translateY(-1px)}
+
+  /* 色阶 */
+  .tones{display:flex;gap:0;border-radius:10px;overflow:hidden;margin-top:4px;border:1px solid var(--line)}
+  .tone{flex:1;height:64px;display:flex;flex-direction:column;align-items:center;
+    justify-content:flex-end;padding-bottom:6px;font:500 10px/1.3 var(--mono);transition:.15s}
+  .tone:hover{flex:1.35}
+  .tone.ondark{color:#fff}
+  .tone.onlight{color:#14161a}
+
+  /* 明细表 */
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{text-align:left;color:var(--ink3);font-weight:500;font-size:11px;text-transform:uppercase;
+    letter-spacing:.04em;padding:0 8px 8px 0;border-bottom:1px solid var(--line)}
+  td{padding:9px 8px 9px 0;border-bottom:1px solid var(--line2);font-family:var(--mono);font-size:12px}
+  td:first-child{font-family:inherit}
+  tr:last-child td{border-bottom:0}
+  .chip{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;
+    margin-right:6px;border:1px solid rgba(0,0,0,.08)}
+  .pill{display:inline-block;padding:1px 7px;border-radius:99px;font:600 11px/1.6 var(--mono)}
+  .pill.ok{background:#e7f6ec;color:#0f7a44}
+  .pill.mid{background:#fef3e2;color:#a35a04}
+  .pill.bad{background:#fdeaea;color:#b91c1c}
+
+  /* 样本对齐 */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
+  .sample{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+  .sample .thumb{height:120px;background:#eef0f4;position:relative}
+  .sample .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .sample .bod{padding:9px 10px}
+  .sample .fn{font:500 10.5px/1.4 var(--mono);color:var(--ink3);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sample .row{display:flex;align-items:center;justify-content:space-between;margin-top:6px;gap:6px}
+  .sample .row code{font:600 11.5px/1 var(--mono)}
+  .sample .tgt{font:500 10.5px/1 var(--mono);color:var(--ink3)}
+  .lbl{font-size:11px;color:var(--ink3);margin:0 0 4px}
+
+  /* 控制 */
+  .ctrls{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px 18px}
+  .ctrl label{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink2);margin-bottom:5px}
+  .ctrl label b{font-family:var(--mono);color:var(--ink);font-weight:600}
+  input[type=range]{width:100%;height:4px;-webkit-appearance:none;background:var(--line);
+    border-radius:2px;outline:0}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;
+    border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 3px rgba(37,99,235,.4)}
+  .huebar{height:22px;border-radius:6px;margin-top:6px;
+    background:linear-gradient(90deg,hsl(0,100%,60%),hsl(60,100%,60%),hsl(120,100%,60%),
+      hsl(180,100%,60%),hsl(240,100%,60%),hsl(300,100%,60%),hsl(360,100%,60%));
+    position:relative}
+  .huebar .mark{position:absolute;top:-3px;width:2px;height:28px;background:#14161a;
+    border-radius:1px;box-shadow:0 0 0 1.5px #fff}
+  .reset{background:var(--panel);border:1px solid var(--line);border-radius:8px;
+    padding:6px 12px;font-size:12px;cursor:pointer;color:var(--ink2)}
+  .reset:hover{border-color:var(--ink3);color:var(--ink)}
+  .status{font-size:12px;color:var(--ink3);margin-top:10px;min-height:18px}
+  .err{color:var(--bad)}
+  footer{color:var(--ink3);font-size:11.5px;text-align:center;padding-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>主题色反推 · 算法验证台</h1>
+  <div class="sub">上传任意封面 → 输出主题色。下方参数可实时调整，用来观察每个环节对结果的影响。</div>
+
+  <!-- 1 上传 -->
+  <div class="card">
+    <h2><span class="idx">1</span>上传图片 <span class="hint">支持拖拽 / 点击 / Ctrl+V 粘贴</span></h2>
+    <div id="drop">拖入图片，或 <b>点击选择</b><br><span style="font-size:12px;color:var(--ink3)">jpg / png / webp</span></div>
+    <input type="file" id="file" accept="image/*">
+    <div class="status" id="status"></div>
+  </div>
+
+  <!-- 2 结果 -->
+  <div class="card" id="result">
+    <h2><span class="idx">2</span>提取结果</h2>
+    <div class="hero">
+      <div class="preview"><img id="thumb" alt=""></div>
+      <div class="swatch" id="swatch">
+        <div>
+          <div class="swhex" id="hex">#------</div>
+          <div class="swmeta" id="subhex"></div>
+        </div>
+        <div>
+          <div class="swtags" id="tags"></div>
+          <button class="copybtn" id="copy">复制色值</button>
+        </div>
+      </div>
+    </div>
+
+    <h2 style="margin-top:22px"><span class="idx">3</span>生成色阶 <span class="hint">Lab 空间等比，色相不漂移</span></h2>
+    <div class="tones" id="tones"></div>
+
+    <h2 style="margin-top:22px"><span class="idx">4</span>过程明细</h2>
+    <table>
+      <thead><tr><th>指标</th><th>数值</th><th>含义</th></tr></thead>
+      <tbody id="detail"></tbody>
+    </table>
+  </div>
+
+  <!-- 3 样本 -->
+  <div class="card">
+    <h2><span class="idx">A</span>样本复现 <span class="hint">文件名即期望色号，点卡片载入</span></h2>
+    <div class="grid" id="samples"></div>
+    <div class="status" id="stat"></div>
+  </div>
+
+  <!-- 4 参数 -->
+  <div class="card">
+    <h2><span class="idx">B</span>参数面板 <span class="hint">拖动后自动重算（同一张图）</span></h2>
+    <div class="ctrls" id="ctrls"></div>
+    <div style="margin-top:16px">
+      <div class="lbl">推算出的色相位置（H*）</div>
+      <div class="huebar"><div class="mark" id="hmark" style="left:0"></div></div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:10px;align-items:center">
+      <button class="reset" id="reset">恢复标定值</button>
+      <span class="hint" id="paramNote"></span>
+    </div>
+  </div>
+
+  <footer>算法源码：theme-color.js　·　Android 移植：ThemeColor.kt</footer>
+</div>
+
+<script src="samples-data.js"></script>
+  <script src="theme-color.js"></script>
+<script>
+(function(){
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const TC = window.ThemeColor;
+
+  // 已标定的默认参数（与 ThemeColor.CONFIG 保持一致）
+  const DEFAULTS = Object.assign({}, TC.CONFIG);
+  let currentImage = null;   // 当前 <img>
+  let currentCfg = Object.assign({}, DEFAULTS);
+
+  /* ---------------- 参数面板 ---------------- */
+  const PARAM_DEFS = [
+    { key:'SAMPLE_SIZE',   label:'采样边长',      min:32,  max:256, step:8,   unit:'px' },
+    { key:'C_EXP',         label:'彩度权重指数',  min:0,   max:2,   step:0.1, unit:''   },
+    { key:'L_MIN',         label:'明度下界 L*',   min:0,   max:60,  step:1,   unit:''   },
+    { key:'L_MAX',         label:'明度上界 L*',   min:60,  max:100, step:1,   unit:''   },
+    { key:'C_MIN',         label:'彩度门槛 C*',   min:0,   max:30,  step:1,   unit:''   },
+    { key:'KERNEL_DEG',    label:'圆核半宽',      min:5,   max:90,  step:5,   unit:'°'  },
+    { key:'PEAK_WIN_DEG',  label:'峰邻域半径',    min:5,   max:60,  step:1,   unit:'°'  },
+    { key:'TARGET_L',      label:'输出明度 L*',   min:40,  max:95,  step:1,   unit:''   },
+    { key:'CHROMA_RATIO',  label:'彩度系数 k',    min:0.3, max:1.0, step:0.01,unit:''   }
+  ];
+
+  function buildCtrls(){
+    const box = $('ctrls');
+    box.innerHTML = '';
+    PARAM_DEFS.forEach((p) => {
+      const d = document.createElement('div');
+      d.className = 'ctrl';
+      d.innerHTML = `<label>${p.label}<b id="v_${p.key}">${fmt(currentCfg[p.key])}${p.unit}</b></label>
+        <input type="range" id="s_${p.key}" min="${p.min}" max="${p.max}" step="${p.step}"
+               value="${currentCfg[p.key]}">`;
+      box.appendChild(d);
+      d.querySelector('input').addEventListener('input', (e) => {
+        currentCfg[p.key] = parseFloat(e.target.value);
+        $('v_' + p.key).textContent = fmt(currentCfg[p.key]) + p.unit;
+        if (currentImage) run(currentImage);
+        refreshSampleMarks();
+      });
+    });
+  }
+  function fmt(v){ return Number.isInteger(v) ? v : v.toFixed(2).replace(/0$/,'').replace(/\.$/,''); }
+
+  /* ---------------- 单图计算 ---------------- */
+  function run(img){
+    currentImage = img;
+    const t0 = performance.now();
+    const res = TC.extractFromImage(img, Math.round(currentCfg.SAMPLE_SIZE));
+    const ms = performance.now() - t0;
+    render(res, img, ms);
+    return res;
+  }
+
+  function render(r, img, ms){
+    $('result').style.display = 'block';
+    $('thumb').src = img.src;
+    $('swatch').style.background = r.hex;
+    $('hex').textContent = r.hex;
+    $('subhex').textContent = `RGB(${r.r}, ${r.g}, ${r.b})`;
+    const dark = r.hsl.l > 0.55;
+    $('swatch').style.color = dark ? '#14161a' : '#fff';
+
+    $('tags').innerHTML = [
+      `H ${r.meta.hue.toFixed(1)}°`,
+      `L* ${r.meta.targetL.toFixed(0)}`,
+      `C* ${r.meta.chroma.toFixed(1)}`,
+      `C/Cmax ${(r.meta.chroma / Math.max(r.meta.maxChroma, .001)).toFixed(2)}`,
+      `HSL ${r.hsl.h.toFixed(0)} ${(r.hsl.s*100).toFixed(0)}% ${(r.hsl.l*100).toFixed(0)}%`
+    ].map(t=>`<span class="tag">${t}</span>`).join('');
+
+    // 色阶
+    const tones = TC.tonalPalette(r);
+    $('tones').innerHTML = tones.map(t =>
+      `<div class="tone ${t.tone>60?'onlight':'ondark'}" style="background:${t.hex}" title="${t.hex}">
+         <span>${t.tone}</span></div>`).join('');
+
+    // 明细
+    const m = r.meta;
+    const rows = [
+      ['色相峰值', m.peakHue.toFixed(1) + '°', `直方图最高峰（按 5° 分箱，第 ${m.peakBin} 箱）`],
+      ['输出色相 H*', m.hue.toFixed(1) + '°', '峰邻域内按彩度加权的圆均值'],
+      ['输出明度 L*', m.targetL.toFixed(1), '固定值，不取原图明度 —— 归一化的关键'],
+      ['输出彩度 C*', m.chroma.toFixed(1), '= k × 该 (L*,H*) 在 sRGB 内的最大彩度'],
+      ['色域上限 Cmax', m.maxChroma.toFixed(1), `L*=74、H*=${m.hue.toFixed(0)}° 时 sRGB 能表达的最饱和值`],
+      ['参与像素', `${m.kept} / ${m.totalOpaque}`, `占比 ${(m.keptRatio*100).toFixed(1)}%（过滤了过亮/过暗/近灰）`],
+      ['耗时', ms.toFixed(1) + ' ms', '含降采样与硬件缩放']
+    ];
+    $('detail').innerHTML = rows.map(([k,v,d]) =>
+      `<tr><td>${k}</td><td><b>${v}</b></td><td style="font-family:inherit;color:var(--ink2)">${d}</td></tr>`).join('');
+
+    // 色相标记
+    $('hmark').style.left = (m.hue / 360 * 100) + '%';
+  }
+
+  /* ---------------- 复制 ---------------- */
+  $('copy').addEventListener('click', () => {
+    const t = $('hex').textContent;
+    navigator.clipboard.writeText(t).then(()=>{
+      const b = $('copy'); const o = b.textContent;
+      b.textContent = '已复制 ' + t;
+      setTimeout(()=>b.textContent = o, 1400);
+    });
+  });
+
+  /* ---------------- 上传 ---------------- */
+  const drop = $('drop');
+  drop.addEventListener('click', ()=> $('file').click());
+  $('file').addEventListener('change', e => { if (e.target.files[0]) loadFile(e.target.files[0]); });
+  ;['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => {
+    e.preventDefault(); drop.classList.add('on');
+  }));
+  ;['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => {
+    e.preventDefault(); drop.classList.remove('on');
+  }));
+  drop.addEventListener('drop', e => {
+    const f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f && f.type.startsWith('image/')) loadFile(f);
+  });
+  window.addEventListener('paste', e => {
+    const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
+    if (it) loadFile(it.getAsFile());
+  });
+
+  function loadFile(file){
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      $('status').textContent = `已载入 ${file.name || '图片'} · ${img.naturalWidth}×${img.naturalHeight}`;
+      $('status').className = 'status';
+      run(img);
+    };
+    img.onerror = () => {
+      $('status').textContent = '图片解码失败，请换一张试试';
+      $('status').className = 'status err';
+    };
+    img.src = url;
+  }
+
+  /* ---------------- 样本 ---------------- */
+  const SAMPLES = [
+    { file:'s1_62C875.png', name:'62C875.webp', target:'#62C875' },
+    { file:'s2_95A7F0.png', name:'95A7F0.jpeg', target:'#95A7F0' },
+    { file:'s3_95A7F0.png', name:'95A7F0.jpg',  target:'#95A7F0' },
+    { file:'s4_95A7F0.png', name:'95A7F0.webp', target:'#95A7F0' },
+    { file:'s5_E5BF45.png', name:'E5BF45.jpeg', target:'#E5BF45' },
+    { file:'s6_E5BF45.png', name:'E5BF45.webp', target:'#E5BF45' }
+  ];
+  const sampleImgs = [];
+  let sampleResults = [];
+
+  function buildSamples(){
+    const box = $('samples');
+    box.innerHTML = '';
+    SAMPLES.forEach((s, i) => {
+      const el = document.createElement('div');
+      el.className = 'sample';
+      el.innerHTML = `<div class="thumb"><img src="${(window.SAMPLE_DATA && SAMPLE_DATA[s.file]) || 'samples/' + s.file}" alt=""></div>
+        <div class="bod">
+          <div class="fn">${s.name}</div>
+          <div class="row">
+            <div><code id="pred_${i}">—</code></div>
+            <div class="tgt">期望 ${s.target}</div>
+          </div>
+          <div class="row"><span id="de_${i}" class="pill mid">—</span></div>
+        </div>`;
+      box.appendChild(el);
+      el.querySelector('img').addEventListener('load', function(){
+        sampleImgs[i] = this;
+        sampleResults[i] = TC.extractFromImage(this, Math.round(currentCfg.SAMPLE_SIZE));
+        paintSample(i);
+        el.addEventListener('click', () => {
+          $('status').textContent = `已载入样本 ${s.name}`;
+          run(this);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    });
+  }
+
+  function hexToLab(h){
+    return TC.rgbToLab(parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16));
+  }
+
+  function paintSample(i){
+    const r = sampleResults[i];
+    if (!r) return;
+    const s = SAMPLES[i];
+    const predEl = $('pred_' + i);
+    predEl.textContent = r.hex;
+    predEl.style.color = r.hex;
+    const de = TC.deltaE00(hexToLab(s.target), r.lab);
+    const pill = $('de_' + i);
+    pill.textContent = 'ΔE00 ' + de.toFixed(2);
+    pill.className = 'pill ' + (de <= 3 ? 'ok' : de <= 6 ? 'mid' : 'bad');
+    pill.title = `期望 ${s.target} → 实得 ${r.hex}，色彩差 ΔE00 = ${de.toFixed(2)}`;
+  }
+
+  function refreshSampleMarks(){
+    sampleImgs.forEach((img, i) => {
+      if (img) { sampleResults[i] = TC.extractFromImage(img, Math.round(currentCfg.SAMPLE_SIZE)); paintSample(i); }
+    });
+    updateStats();
+  }
+
+  function updateStats(){
+    const des = [];
+    sampleResults.forEach((res, i) => {
+      if (!res) return;
+      des.push(TC.deltaE00(hexToLab(SAMPLES[i].target), res.lab));
+    });
+    if (!des.length) return;
+    const mean = des.reduce((a,b)=>a+b,0) / des.length;
+    const pass = des.filter(d => d <= 6).length;
+    $('stat').innerHTML = `平均 <b>ΔE00 = ${mean.toFixed(2)}</b>　·　最大 ${Math.max(...des).toFixed(2)}　·　ΔE00≤6 命中 ${pass}/${des.length}`;
+  }
+
+  /* ---------------- 初始化 ---------------- */
+  $('reset').addEventListener('click', () => {
+    currentCfg = Object.assign({}, DEFAULTS);
+    buildCtrls();
+    if (currentImage) run(currentImage);
+    refreshSampleMarks();
+    $('paramNote').textContent = '已恢复标定值';
+    setTimeout(()=>$('paramNote').textContent = '', 1600);
+  });
+
+  buildCtrls();
+  buildSamples();
+
+  // 默认载入第一张样本，页面一打开就有结果
+  const first = new Image();
+  first.onload = () => { run(first); $('status').textContent = '默认载入样本 62C875.webp，可自行上传图片'; };
+  first.src = (window.SAMPLE_DATA && SAMPLE_DATA[SAMPLES[0].file]) || 'samples/' + SAMPLES[0].file;
+
+  // 样本异步加载完成后刷新统计（避免时序问题）
+  let tick = 0;
+  const timer = setInterval(() => {
+    tick++;
+    if (sampleResults.filter(Boolean).length === SAMPLES.length || tick > 40) {
+      clearInterval(timer);
+      updateStats();
+    }
+  }, 120);
+})();
+</script>
+</body>
+</html>
