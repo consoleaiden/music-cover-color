@@ -1,0 +1,116 @@
+[
+ {
+  "i": 1,
+  "file": "#030707.webp",
+  "png": "s01_030707.png",
+  "hex": "030707"
+ },
+ {
+  "i": 2,
+  "file": "#060A0D.webp",
+  "png": "s02_060A0D.png",
+  "hex": "060A0D"
+ },
+ {
+  "i": 3,
+  "file": "#060D14.webp",
+  "png": "s03_060D14.png",
+  "hex": "060D14"
+ },
+ {
+  "i": 4,
+  "file": "#100D0A.webp",
+  "png": "s04_100D0A.png",
+  "hex": "100D0A"
+ },
+ {
+  "i": 5,
+  "file": "#2F3B3A.webp",
+  "png": "s05_2F3B3A.png",
+  "hex": "2F3B3A"
+ },
+ {
+  "i": 6,
+  "file": "#3C638F.webp",
+  "png": "s06_3C638F.png",
+  "hex": "3C638F"
+ },
+ {
+  "i": 7,
+  "file": "#4C4D6B.webp",
+  "png": "s07_4C4D6B.png",
+  "hex": "4C4D6B"
+ },
+ {
+  "i": 8,
+  "file": "#4D5E81.webp",
+  "png": "s08_4D5E81.png",
+  "hex": "4D5E81"
+ },
+ {
+  "i": 9,
+  "file": "#59493B.webp",
+  "png": "s09_59493B.png",
+  "hex": "59493B"
+ },
+ {
+  "i": 10,
+  "file": "#5D3E28.webp",
+  "png": "s10_5D3E28.png",
+  "hex": "5D3E28"
+ },
+ {
+  "i": 11,
+  "file": "#826C57.webp",
+  "png": "s11_826C57.png",
+  "hex": "826C57"
+ },
+ {
+  "i": 12,
+  "file": "#867056.webp",
+  "png": "s12_867056.png",
+  "hex": "867056"
+ },
+ {
+  "i": 13,
+  "file": "#9354E8.webp",
+  "png": "s13_9354E8.png",
+  "hex": "9354E8"
+ },
+ {
+  "i": 14,
+  "file": "#999999.webp",
+  "png": "s14_999999.png",
+  "hex": "999999"
+ },
+ {
+  "i": 15,
+  "file": "#AE9E84.webp",
+  "png": "s15_AE9E84.png",
+  "hex": "AE9E84"
+ },
+ {
+  "i": 16,
+  "file": "#AFAE99.webp",
+  "png": "s16_AFAE99.png",
+  "hex": "AFAE99"
+ },
+ {
+  "i": 17,
+  "file": "#BE8A58.webp",
+  "png": "s17_BE8A58.png",
+  "hex": "BE8A58"
+ },
+ {
+  "i": 18,
+  "file": "#C0B153.webp",
+  "png": "s18_C0B153.png",
+  "hex": "C0B153"
+ },
+ {
+  "i": 19,
+  "file": "#CCA36B.webp",
+  "png": "s19_CCA36B.png",
+  "hex": "CCA36B"
+ }
+]
